@@ -42,7 +42,7 @@ function page(state, navigationFailure, composerDelay = 0) {
 
 function visibleState(selector, state) {
   if (selector.includes('send')) return ['ready', 'validated'].includes(state);
-  if (selector.includes('model')) return !['broken', 'model-broken'].includes(state);
+  if (selector.includes('bard-mode-menu')) return !['broken', 'model-broken'].includes(state);
   return state !== 'broken';
 }
 

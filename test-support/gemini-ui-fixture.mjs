@@ -23,12 +23,16 @@ export function geminiUiFixture(options = {}) {
   const calls = [];
   let sent = false;
   let waits = 0;
+  let waitsAtSend = 0;
   const element = createElement(
     calls,
     () => sent,
-    (value) => (sent = value),
+    (value) => {
+      sent = value;
+      waitsAtSend = waits;
+    },
   );
-  const elements = createElements(settings, element, () => waits, calls);
+  const elements = createElements(settings, element, () => waits - waitsAtSend, calls);
   const artifacts = [];
   const result = {
     calls,

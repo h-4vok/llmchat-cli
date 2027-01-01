@@ -7,6 +7,7 @@ test('reasoning disabled after menu load is rejected before its active state is 
   const opener = {
     visible: async () => true,
     enabled: async () => true,
+    expanded: async () => false,
     click: async () => {},
   };
   const choice = {

@@ -139,3 +139,18 @@ test('page close waiting tolerates a close race', async () => {
   await boundary.waitForClose();
   assert.equal(closed, true);
 });
+
+test('an expanded state that cannot be read counts as collapsed', async () => {
+  const page = {
+    locator: () => ({
+      first() {
+        return this;
+      },
+      getAttribute: async () => {
+        throw new Error('detached');
+      },
+    }),
+  };
+  const boundary = createGeminiPlaywrightPage(page, {});
+  assert.equal(await boundary.element('model').expanded(), false);
+});
