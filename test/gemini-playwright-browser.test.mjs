@@ -34,7 +34,10 @@ test('health waits for a composer rendered after navigation', async () => {
 });
 
 test('health reports missing model and send controls', async () => {
-  assert.equal((await fixture('model-broken').browser.health(adapterContext)).status, 'broken');
+  assert.deepEqual(await fixture('model-broken').browser.health(adapterContext), {
+    status: 'broken',
+    message: 'Gemini UI changed: model selector is missing.',
+  });
   assert.equal((await fixture('send-broken').browser.health(adapterContext)).status, 'broken');
   assert.equal((await fixture('closed').browser.health(adapterContext)).status, 'broken');
 });

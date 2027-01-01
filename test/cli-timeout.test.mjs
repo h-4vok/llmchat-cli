@@ -2,50 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runCliProcess } from '../dist/cli-app.js';
 import { createFakeChatRuntime } from '../test-support/fake-chat-runtime.mjs';
-
-const context = {
-  profileDirectory: 'profiles/gemini',
-  diagnosticsDirectory: 'diagnostics/gemini',
-  configuration: {},
-  notify() {},
-};
-
-function outputEvents() {
-  const events = [];
-  return { events, output: { emit: (event) => events.push(event) } };
-}
-
-function timeoutDependencies(state) {
-  let expire = () => {};
-  const adapter = {
-    provider: 'gemini',
-    async executeChat(_request, _context, signal) {
-      return new Promise((_resolve, reject) =>
-        signal.addEventListener('abort', () => reject(signal.reason), { once: true }),
-      );
-    },
-    async diagnose() {
-      return { state, message: `diagnostic ${state} token=diagnostic-secret&safe=visible` };
-    },
-    async checkHealth() {
-      return { status: 'healthy', message: 'ready' };
-    },
-  };
-  return {
-    dependencies: {
-      adapterFor: () => adapter,
-      contextFor: () => context,
-      timeout: {
-        timeoutMs: 10,
-        schedule(callback) {
-          expire = callback;
-          return () => {};
-        },
-      },
-    },
-    expire: () => expire(),
-  };
-}
+import {
+  context,
+  outputEvents,
+  timeoutDependencies,
+} from '../test-support/cli-timeout-fixture.mjs';
 
 test('CLI timeout emits every normalized adapter diagnostic as a failure', async (t) => {
   for (const state of ['progress', 'error', 'blocked', 'session-required']) {
@@ -58,7 +19,7 @@ test('CLI timeout emits every normalized adapter diagnostic as a failure', async
         runtime.dependencies,
       );
 
-      runtime.expire();
+      await runtime.expire();
 
       assert.equal(await execution, 1);
       assert.deepEqual(events, [

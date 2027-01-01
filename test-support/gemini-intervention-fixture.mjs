@@ -34,7 +34,9 @@ export function geminiInterventionFixture(
     goto: async () => calls.push(['goto']),
     element,
     exactText: () => element('choice'),
-    wait: () => new Promise((resolve) => (releaseWait = resolve)),
+    // Only a pending manual intervention blocks; ordinary polling resolves at once.
+    wait: () =>
+      intervention ? new Promise((resolve) => (releaseWait = resolve)) : Promise.resolve(),
     closed: () => closed,
     currentUrl: () =>
       intervention === 'login-url'
